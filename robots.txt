@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://firstchoicelaptops.com/sitemap.xml
