@@ -184,6 +184,38 @@ footer nav{display:flex;gap:14px}
 footer a{color:#fff;text-decoration:none}
 .fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -6px rgba(0,0,0,.45);z-index:30}
 .view{display:none}.view.on{display:block}
+.why .grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.facts{font-size:12px;color:#36415A;font-weight:600}
+.ticks{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+.ticks li{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.ticks li::before{content:"✓ ";color:var(--ok);font-weight:800}
+.sub{font-size:17px;color:var(--navy);margin:28px 0 12px}
+.soc{display:inline-flex;gap:4px}.soc:empty{display:none}
+.links .soc a,.soc a{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:9px}
+.soc svg{width:20px;height:20px}
+.rev{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.plist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.plist>div{display:flex;align-items:center;gap:8px 14px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.plist>div:last-child{border:0}
+.plist b{flex:1;min-width:150px;color:var(--navy);font-size:16px}
+.plist span{color:#36415A;font-weight:600;font-size:15px}
+.warnnote{background:#FFF7E0;border:1px solid #F1D98A;color:#6B5300;border-radius:12px;padding:12px 14px;font-size:14.5px;margin:14px 0 0;font-weight:600}
+.boxed{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fff;margin-top:24px}
+.boxed h2{font-size:22px}.boxed p{color:var(--mute);font-size:14.5px;margin:6px 0 12px}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.frm label{font-size:13.5px;font-weight:700;color:var(--navy);display:block}
+.frm input,.frm select,.frm textarea{display:block;width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font:inherit;font-weight:500;background:#fff;color:var(--ink)}
+.frm .w{grid-column:1/-1}
+.frm .err{grid-column:1/-1;color:#B42318;font-size:14px;font-weight:600}.frm .err:empty{display:none}
+.txt{max-width:760px}.txt p{color:#36415A;font-size:16px;margin-top:12px;white-space:pre-line}
+.txt details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-top:10px;background:#fff}
+.txt summary{cursor:pointer;font-weight:700;color:var(--navy);padding:13px 0;min-height:44px}
+.txt details p{margin:0 0 14px}
+.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.gr>div{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.gr img{width:100%;aspect-ratio:4/3;object-fit:cover}.gr .p{padding:14px 16px}.gr b{color:var(--navy);font-size:17px}.gr p{color:var(--mute);font-size:14.5px;margin-top:4px}
+.txtlink{color:var(--blue);font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;min-height:44px}
+.pgh{font-size:clamp(28px,3.6vw,40px)}
 .announce{background:var(--blue);color:#fff;text-align:center;font-weight:700;font-size:14.5px;padding:10px 16px}
 /* tablet */
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -213,10 +245,10 @@ footer a{color:#fff;text-decoration:none}
   .home .ft{flex-direction:row;align-items:center;justify-content:space-between}
   .home .ft .btn{padding:10px 18px}
   .more{display:flex}
-  .why .grid:not(.custom) .it:nth-child(3){display:none}
+  .frm,.gr{grid-template-columns:1fr}
   .why .grid .it{padding:12px 14px}
   .how{display:none}
-  footer nav{display:none}
+  footer nav{flex-wrap:wrap;gap:4px 18px;order:3;width:100%}footer nav a{min-height:44px;display:inline-flex;align-items:center}
 }
 </style>
 </head>
@@ -228,8 +260,10 @@ footer a{color:#fff;text-decoration:none}
     <nav class="links">
       <a href="#home" data-v="home">Home</a>
       <a href="#laptops" data-v="laptops">Laptops</a>
+      <a href="#repairs" data-v="repairs">Repairs</a>
       <a href="#about" data-v="about">About us</a>
       <a href="#contact" data-v="contact">Contact</a>
+      <span class="soc" data-social></span>
       <a class="cta" href="#" data-wa="general">WhatsApp us</a>
     </nav>
     <a class="back" href="#laptops" onclick="return goBack()">← Back to laptops</a>
@@ -281,8 +315,9 @@ footer a{color:#fff;text-decoration:none}
         <div class="it"><b>Tested before sale</b><p><span class="lg">Battery, keyboard, screen, ports and charging are checked on every laptop.</span><span class="sm">Battery, keyboard, screen and ports checked.</span></p></div>
         <div class="it"><b>Bill and shop warranty</b><p><span class="lg">Every laptop comes with a proper bill and a warranty QR you can check any time.</span><span class="sm">With a warranty QR you can check any time.</span></p></div>
         <div class="it"><b>Clear prices</b><p>The price you see on the website is the price at the shop.</p></div>
-        <div class="it"><b>Exchange your old laptop</b><p><span class="lg">Bring your old laptop and we'll give you a price towards the new one.</span><span class="sm">We'll price it towards your new one.</span></p></div>
       </div>
+      <div id="h-tests"></div>
+      <div data-google></div>
     </div>
   </section>
 
@@ -292,7 +327,7 @@ footer a{color:#fff;text-decoration:none}
       <div class="steps" id="t-how">
         <div><b>Tell us what it's for</b><p>Study, office, coding, editing or rough use. We show what suits you.</p></div>
         <div><b>Message us on WhatsApp</b><p>Tap Enquire. The laptop's name and price are already in the message.</p></div>
-        <div><b>See it and take it home</b><p>Visit the shop, check it yourself, and pay when you're happy.</p></div>
+        <div><b>See it and take it home</b><p>Visit our shop in KG Halli, Bengaluru, check it yourself, and pay by UPI or cash.</p></div>
       </div>
     </div>
   </section>
@@ -306,12 +341,49 @@ footer a{color:#fff;text-decoration:none}
       <p style="color:var(--mute);margin:6px 0 18px">Stock changes every day. Don't see what you need? Message us, it may be coming in.</p>
       <div class="chips" id="uses-lap"></div>
       <div id="best"></div>
-      <div class="chips brands" id="filters" style="margin:16px 0 18px"></div>
+      <div class="chips brands" id="filters" style="margin:16px 0 10px"></div>
+      <div class="chips brands" id="prices" style="margin:0 0 6px"></div>
+      <a class="txtlink" id="gradelink" href="#grades" hidden>What do Excellent, Very good and Good mean?</a>
       <div class="grid box" id="all-grid"></div>
       <div id="gamebox"></div>
+      <form class="boxed" id="request" onsubmit="return sendRequest(event)" novalidate>
+        <h2>Can't find it? Request a laptop</h2><p>Tell us what you need. It opens WhatsApp with your message ready to send.</p>
+        <div class="frm">
+          <label class="w">What do you need?<input name="need" maxlength="200" placeholder="e.g. Dell, 16 GB RAM, light to carry"></label>
+          <label>What for?<select name="use" id="rq-use"><option value="">Choose (optional)</option></select></label>
+          <label>Your budget<select name="budget"><option value="">Choose (optional)</option><option>Under ₹15,000</option><option>₹15,000 to ₹20,000</option><option>₹20,000 to ₹30,000</option><option>Above ₹30,000</option></select></label>
+          <div class="err" role="alert"></div>
+          <button class="btn wa w">Send on WhatsApp</button>
+        </div>
+      </form>
     </div>
   </section>
 </div>
+
+<!-- REPAIRS -->
+<div class="view" id="v-repairs">
+  <section>
+    <div class="wrap">
+      <h1 class="pgh" id="rp-title">Laptop repairs</h1>
+      <p style="color:var(--mute);margin:6px 0 18px" id="rp-intro"></p>
+      <div id="rp-list"></div>
+      <div id="rp-up"></div>
+      <form class="boxed" id="book" onsubmit="return sendRepair(event)" novalidate>
+        <h2>Book a repair</h2><p>It opens WhatsApp with your message ready to send.</p>
+        <div class="frm">
+          <label>Laptop brand and model<input name="model" maxlength="100" placeholder="e.g. HP 15s"></label>
+          <label>What is the problem?<input name="problem" id="bk-problem" maxlength="200" placeholder="e.g. Screen is broken"></label>
+          <label class="w">When would you like to come? (optional)<input name="when" maxlength="80" placeholder="e.g. Tomorrow evening"></label>
+          <div class="err" role="alert"></div>
+          <button class="btn wa w">Send on WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- WARRANTY, QUESTIONS, GRADES, AREAS, GUIDES (filled in by app.js) -->
+<div class="view" id="v-page"><section><div class="wrap" id="pg"></div></section></div>
 
 <!-- ONE LAPTOP -->
 <div class="view lp" id="v-laptop"><div class="wrap" id="lp"></div></div>
@@ -323,7 +395,7 @@ footer a{color:#fff;text-decoration:none}
       <div>
         <h1 id="t-at">About First Choice Laptops</h1>
         <div id="t-about"><p>We're a Bengaluru laptop dealer selling tested, quality used laptops from HP, Dell, Lenovo and Apple at fair prices.</p>
-        <p>We buy laptops in lots, test each one, fix what needs fixing, and sell it with a proper bill and warranty. Students, offices and shops buy from us, one laptop or many.</p></div>
+        <p>We buy laptops, test each one, fix what needs fixing, and sell it with a proper bill and shop warranty. Students, offices and families buy from us.</p></div>
         <div class="btns" style="margin-top:22px"><a class="btn pri" href="#laptops">See laptops</a><a class="btn wa" href="#" data-wa="general">WhatsApp us</a></div>
       </div>
       <img src="assets/logo.jpg" alt="First Choice Laptops logo" width="520" height="322">
@@ -337,8 +409,10 @@ footer a{color:#fff;text-decoration:none}
           <div class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><p><b>Shop address</b><span id="c-addr">–</span></p></div>
           <div class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p><b>Shop timings</b><span id="c-time">–</span></p></div>
           <div class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><p><b>Phone and WhatsApp</b><span id="c-phone">–</span></p></div>
+          <div class="r" id="c-payrow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><p><b>Payment</b><span id="c-pay"></span></p></div>
           <div class="r" id="c-emailrow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><p><b>Email</b><span><a id="c-email" href="#"></a></span></p></div>
           <div class="f"><a class="btn wa" href="#" data-wa="general">Chat on WhatsApp</a></div>
+          <div class="f" style="padding-top:0"><span class="soc" data-social></span><div data-google></div></div>
         </div>
         <div id="c-mapbox"><div class="map"><iframe id="c-map" title="Google Map of the shop" loading="lazy"></iframe></div><a class="btn line" id="c-maplink" href="#" target="_blank" rel="noopener" style="margin-top:12px">Open in Google Maps</a></div>
       </div>
@@ -350,7 +424,8 @@ footer a{color:#fff;text-decoration:none}
 <footer>
   <div class="wrap">
     <div><b>First Choice Laptops</b>Quality used laptops, tested and billed.</div>
-    <nav><a href="#laptops">Laptops</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+    <nav id="f-nav"><a href="#laptops">Laptops</a><a href="#repairs">Repairs</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+    <span class="soc" data-social></span>
     <div>© <span id="yr"></span><span class="lg"> First Choice Laptops</span></div>
   </div>
 </footer>

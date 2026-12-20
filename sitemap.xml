@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://firstchoicelaptops.com/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://firstchoicelaptops.com/laptops</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://firstchoicelaptops.com/repairs</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://firstchoicelaptops.com/about</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://firstchoicelaptops.com/contact</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://firstchoicelaptops.com/warranty</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://firstchoicelaptops.com/faq</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://firstchoicelaptops.com/grades</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://firstchoicelaptops.com/area-kg-halli</loc><changefreq>monthly</changefreq></url>
 </urlset>
