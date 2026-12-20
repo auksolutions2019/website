@@ -258,7 +258,7 @@ function repairsPage() {
 // ---------- warranty, questions, grades, areas, guides ----------
 const areaTitle = a => `Laptop shop in ${a.name}, Bengaluru`;
 const paras = t => fill(t).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('');
-const GONE = '<div class="empty">This page is not on the website any more. <a href="#laptops">See the laptops in stock</a>.</div>';
+const GONE = '<div class="empty">This page is not on the website. <a href="#laptops">See the laptops in stock</a>.</div>';
 // What the page is: [title, description, body]; null when there is nothing to show
 function pageOf(h) {
   const w = val('warranty'), q = val('faq'), g = val('grades'), a = (val('areas')?.items || []), gd = (val('guides')?.items || []);

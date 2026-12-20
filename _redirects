@@ -1,0 +1,3 @@
+# /area-kg-halli/ -> /area-kg-halli (with the slash, the page would look for its files in the wrong folder).
+# Every other address without a file shows index.html by itself: Cloudflare Pages does that when there is no 404.html.
+/:page/ /:page 301
