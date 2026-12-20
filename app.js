@@ -47,14 +47,15 @@ async function load() {
 
 // ---------- what it is for ----------
 const P = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// on: false = off for now; the owner can switch it on in the app (Website → Page content → What will you use it for?)
 // card: name / description on a computer; name2 / desc2 on a phone; chip: Laptops page; tag: on a laptop card; good: laptop page
 const USES = [
   { k: 'student', ic: P('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'), name: 'Student', desc: 'Classes, assignments, online exams', name2: 'Student', desc2: 'Classes, assignments', chip: 'Student', tag: 'Student', good: 'Student' },
   { k: 'daily', ic: P('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>'), name: 'Daily & office use', desc: 'Browsing, Office, YouTube, billing', name2: 'Daily & office', desc2: 'Browsing, Office, billing', chip: 'Daily & office', tag: 'Daily use', good: 'Daily & office' },
   { k: 'coding', ic: P('<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>'), name: 'Coding', desc: 'Programming, many tabs, light virtual machines', name2: 'Coding', desc2: 'Programming, many tabs', chip: 'Coding', tag: 'Coding', good: 'Coding' },
   { k: 'editing', ic: P('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>'), name: 'Photo & video editing', desc: 'Photoshop, Premiere, large files', name2: 'Editing', desc2: 'Photoshop, Premiere', chip: 'Photo & video editing', tag: 'Editing', good: 'Editing' },
-  { k: 'gaming', ic: P('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18" cy="14" r=".6" fill="currentColor"/>'), name: 'Gaming', desc: 'Needs a graphics card. Ask us first', name2: 'Gaming', desc2: 'Ask us first', chip: 'Gaming', tag: 'Gaming', good: 'Gaming' },
-  { k: 'rough', ic: P('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'), name: 'Rough use & travel', desc: 'Strong body for field work and travel', name2: 'Rough use', desc2: 'Field work, travel', chip: 'Rough use & travel', tag: 'Rough use', good: 'Rough use' }];
+  { k: 'gaming', on: false, ic: P('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18" cy="14" r=".6" fill="currentColor"/>'), name: 'Gaming', desc: 'Needs a graphics card. Ask us first', name2: 'Gaming', desc2: 'Ask us first', chip: 'Gaming', tag: 'Gaming', good: 'Gaming' },
+  { k: 'rough', on: false, ic: P('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'), name: 'Rough use & travel', desc: 'Strong body for field work and travel', name2: 'Rough use', desc2: 'Field work, travel', chip: 'Rough use & travel', tag: 'Rough use', good: 'Rough use' }];
 // The shop's own names and texts (Website → Page content). Unchanged ones keep the shorter forms for phones, chips and tags.
 const RANGES = [['Any price', 0, Infinity], ['Under ₹15k', 0, 14999], ['₹15–20k', 15000, 20000], ['₹20–30k', 20001, 30000], ['Above ₹30k', 30001, Infinity]];
 const U = k => {

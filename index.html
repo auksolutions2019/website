@@ -79,6 +79,7 @@ section{padding:64px 0}
 .grey{background:var(--paper)}
 /* uses: cards (home) */
 .uses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (min-width:1000px){.uses:has(> :nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .use{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:16px;text-align:left;cursor:pointer;display:flex;gap:14px;align-items:flex-start;min-height:72px}
 .use:hover,.use.on{border-color:var(--blue);background:var(--sky)}
 .use .ic{flex:none;width:36px;height:36px;border-radius:9px;background:var(--sky);color:var(--blue);display:flex;align-items:center;justify-content:center}
@@ -315,6 +316,7 @@ footer a{color:#fff;text-decoration:none}
         <div class="it"><b>Tested before sale</b><p><span class="lg">Battery, keyboard, screen, ports and charging are checked on every laptop.</span><span class="sm">Battery, keyboard, screen and ports checked.</span></p></div>
         <div class="it"><b>Bill and shop warranty</b><p><span class="lg">Every laptop comes with a proper bill and a warranty QR you can check any time.</span><span class="sm">With a warranty QR you can check any time.</span></p></div>
         <div class="it"><b>Clear prices</b><p>The price you see on the website is the price at the shop.</p></div>
+        <div class="it"><b>24/7 support on WhatsApp</b><p>Message us any time, day or night.</p></div>
       </div>
       <div id="h-tests"></div>
       <div data-google></div>
@@ -325,7 +327,7 @@ footer a{color:#fff;text-decoration:none}
     <div class="wrap">
       <div class="sh"><h2 id="t-ht">How buying works</h2></div>
       <div class="steps" id="t-how">
-        <div><b>Tell us what it's for</b><p>Study, office, coding, editing or rough use. We show what suits you.</p></div>
+        <div><b>Tell us what it's for</b><p>Study, office, coding or editing. We show what suits you.</p></div>
         <div><b>Message us on WhatsApp</b><p>Tap Enquire. The laptop's name and price are already in the message.</p></div>
         <div><b>See it and take it home</b><p>Visit our shop in KG Halli, Bengaluru, check it yourself, and pay by UPI or cash.</p></div>
       </div>
@@ -403,7 +405,7 @@ footer a{color:#fff;text-decoration:none}
   </section>
   <section class="grey" id="contact">
     <div class="wrap">
-      <div class="sh" style="display:block"><h2>Visit or message us</h2><p style="margin-top:6px">The fastest way to reach us is WhatsApp.</p></div>
+      <div class="sh" style="display:block"><h2>Visit or message us</h2><p style="margin-top:6px">The fastest way to reach us is WhatsApp, with 24/7 support.</p></div>
       <div class="ct">
         <div class="cbox">
           <div class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><p><b>Shop address</b><span id="c-addr">–</span></p></div>
