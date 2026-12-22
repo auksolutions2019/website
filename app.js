@@ -2,7 +2,7 @@
 // It reads only the two public views (public_site_laptops, public_site_shop) with the public key, and reloads when the
 // shop changes something (site_ticks through Realtime; also on focus and every 5 minutes). No cart, no cookies, no tracking.
 // Pages (hash): #home, #laptops, #laptop-<id> (one laptop), #repairs, #about, #contact (the About page, at its contact part),
-// #warranty, #faq, #grades, #area-<name>, #guides, #guide-<name>. The same names work as addresses (/repairs, /area-kg-halli)
+// #faq, #area-<name>, #guides, #guide-<name>. The same names work as addresses (/repairs, /area-kg-halli)
 // for Google and shared links: Cloudflare Pages serves index.html for them, and route() reads the address.
 const C = window.FCL_SITE || {};
 const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -166,7 +166,6 @@ function render() {
     `<label class="sort">Sort <select onchange="setSort(this.value)"><option value="new" ${fSort === 'new' ? 'selected' : ''}>Newest first</option><option value="lo" ${fSort === 'lo' ? 'selected' : ''}>Price: low to high</option><option value="hi" ${fSort === 'hi' ? 'selected' : ''}>Price: high to low</option></select></label>`;
   // a second tap on the chosen budget clears it
   $('prices').innerHTML = RANGES.slice(1).map((r, j) => `<button class="chip ${j + 1 === fPrice ? 'on' : ''}" aria-pressed="${j + 1 === fPrice}" onclick="setPrice(${j + 1 === fPrice ? 0 : j + 1})">${r[0]}</button>`).join('');
-  $('gradelink').hidden = !val('grades');
   const A = L.filter(i => i.web_price >= RANGES[fPrice][1] && i.web_price <= RANGES[fPrice][2] && (fBrand === 'All' || i.brand === fBrand) && (!fUse || (i.web_uses || []).includes(fUse)));
   if (fSort === 'lo') A.sort((a, b) => a.web_price - b.web_price);
   if (fSort === 'hi') A.sort((a, b) => b.web_price - a.web_price);
@@ -217,7 +216,7 @@ function laptopPage() {
       ${i.web_label ? `<span class="tag ${i.web_label === 'price_drop' ? 'g' : ''}">${LABEL[i.web_label]}</span>` : ''}
       <div><div class="bn">${esc([i.brand, i.condition && i.condition + ' condition'].filter(Boolean).join(' · '))}</div><h1>${esc(i.model || title(i))}</h1></div>
       ${priceHTML(i)}
-      <dl class="dl">${i.cpu ? `<dt>Processor</dt><dd>${esc(longCpu(i.cpu))}</dd>` : ''}${i.ram ? `<dt>RAM</dt><dd>${esc(i.ram)}</dd>` : ''}${i.storage ? `<dt>Storage</dt><dd>${esc(i.storage)}</dd>` : ''}${i.screen ? `<dt>Screen</dt><dd>${esc(i.screen)}</dd>` : ''}${i.battery ? `<dt>Battery health</dt><dd>${i.battery}%</dd>` : ''}${i.condition ? `<dt>Condition</dt><dd>${esc(i.condition)}, tested${val('grades') ? ' (<a href="#grades">what this means</a>)' : ''}</dd>` : ''}${wty(i) ? `<dt>Warranty</dt><dd>${months(i.warranty_months)}</dd>` : ''}</dl>
+      <dl class="dl">${i.cpu ? `<dt>Processor</dt><dd>${esc(longCpu(i.cpu))}</dd>` : ''}${i.ram ? `<dt>RAM</dt><dd>${esc(i.ram)}</dd>` : ''}${i.storage ? `<dt>Storage</dt><dd>${esc(i.storage)}</dd>` : ''}${i.screen ? `<dt>Screen</dt><dd>${esc(i.screen)}</dd>` : ''}${i.battery ? `<dt>Battery health</dt><dd>${i.battery}%</dd>` : ''}${i.condition ? `<dt>Condition</dt><dd>${esc(i.condition)}, tested</dd>` : ''}${wty(i) ? `<dt>Warranty</dt><dd>${months(i.warranty_months)}</dd>` : ''}</dl>
       ${(i.web_uses || []).length ? `<div><div class="gf">Good for</div>${tags(i, 'good')}</div>` : ''}
       <p style="color:#36415A">${i.web_note ? esc(i.web_note.replace(/\.?\s*$/, '.')) + ' ' : ''}Comes with a bill${i.warranty_months === 0 ? '' : ' and shop warranty'}.</p>
       ${val('tests')?.items?.length ? `<p class="tl"><b>Tested:</b> ${esc(val('tests').items.join(', '))}</p>` : ''}
@@ -265,19 +264,15 @@ function repairsPage() {
   setHTML('rp-up', `<div class="boxed"><h2>${esc(r.up_t)}</h2><p>${esc(fill(r.up_p))}${r.up_price ? ` <b>${fromPrice(r.up_price)}.</b>` : ''}</p><a class="btn wa" href="#" data-wa="upgrade">Ask the upgrade price</a></div>`);
 }
 
-// ---------- warranty, questions, grades, areas, guides ----------
+// ---------- questions, areas, guides ----------
 const areaTitle = a => `Laptop shop in ${a.name}, Bengaluru`;
 const paras = t => fill(t).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('');
-// the condition grades: on their own page and under the questions
-const gradesHTML = (g, h) => `<${h} class="pgh">${esc(g.title)}</${h}><p class="mutep" style="margin-top:6px">${esc(fill(g.intro))}</p><div class="gr">${[['A', 'Excellent'], ['B', 'Very good'], ['C', 'Good']].map(([k, n]) => `<div>${g.items[k].photo ? img(g.items[k].photo, 600, n + ' condition, example') : ''}<div class="p"><span class="gp ${k}">${n}</span><p>${esc(fill(g.items[k].p))}</p></div></div>`).join('')}</div>`;
 const GONE = '<div class="empty">This page is not on the website. <a href="#laptops">See the laptops in stock</a>.</div>';
 // What the page is: [title, description, body]; null when there is nothing to show
 function pageOf(h) {
-  const w = val('warranty'), q = val('faq'), g = val('grades'), a = (val('areas')?.items || []), gd = (val('guides')?.items || []);
+  const q = val('faq'), a = (val('areas')?.items || []), gd = (val('guides')?.items || []);
   const wrap = (t, b) => `<div class="txt"><h1 class="pgh">${esc(t)}</h1>${b}</div>`;
-  if (h === 'warranty' && w) return [w.title, fill(w.paras[0]), wrap(w.title, w.paras.map(p => `<p>${esc(fill(p))}</p>`).join('')) + '<a class="btn wa" style="margin-top:20px" href="#" data-wa="general">Ask us on WhatsApp</a>'];
-  if (h === 'faq' && q?.items.length) return [q.title, q.items.map(x => x.q).join(' ').slice(0, 155), wrap(q.title, '<p class="mutep">Can\'t find your answer? <a class="ilink" href="#" data-wa="general">Ask us on WhatsApp</a></p>' + q.items.map(x => `<details><summary>${esc(fill(x.q))}</summary><p>${esc(fill(x.a))}</p></details>`).join('')) + (g ? `<div class="gband">${gradesHTML(g, 'h2')}</div>` : '')];
-  if (h === 'grades' && g) return [g.title, fill(g.intro), `${gradesHTML(g, 'h1')}${testsHTML()}<a class="btn pri" style="margin-top:22px" href="#laptops">See laptops</a>`];
+  if (h === 'faq' && q?.items.length) return [q.title, q.items.map(x => x.q).join(' ').slice(0, 155), wrap(q.title, '<p class="mutep">Can\'t find your answer? <a class="ilink" href="#" data-wa="general">Ask us on WhatsApp</a></p>' + q.items.map(x => `<details><summary>${esc(fill(x.q))}</summary><p>${esc(fill(x.a))}</p></details>`).join(''))];
   if (h.startsWith('area-')) { const x = a.find(x => 'area-' + x.slug === h); return x ? [areaTitle(x), fill(x.p).split('\n')[0].slice(0, 155), wrap(areaTitle(x), paras(x.p) + '<div class="btns" style="margin-top:20px"><a class="btn pri" href="#laptops">See laptops</a><a class="btn line" href="#repairs">Repairs</a><a class="btn wa" href="#" data-wa="general">WhatsApp us</a></div>')] : null; }
   if (h === 'guides' && gd.length) return ['Guides', 'Simple guides to choosing a used laptop.', `<h1 class="pgh">Guides</h1><div class="grid" style="margin-top:18px">${gd.map(x => `<a class="boxed" style="margin:0;text-decoration:none" href="#guide-${x.slug}"><b>${esc(x.t)}</b></a>`).join('')}</div>`];
   if (h.startsWith('guide-')) { const x = gd.find(x => 'guide-' + x.slug === h); if (!x) return null;
@@ -308,10 +303,11 @@ function shared() {
   $('band').hidden = !$('h-tests').innerHTML && !$('band').querySelector('[data-google]').innerHTML;
   $('c-payrow').hidden = !f.pay; $('c-pay').textContent = payShort();
   $('f-line').textContent = [`Laptop shop and repairs in ${place()}`, shop.timings, payShort()].filter(Boolean).join(' · ');
+  $('f-addr').textContent = shop.address || ''; $('f-addr').hidden = !shop.address;
   $('nav-faq').hidden = !val('faq')?.items.length;
   // real addresses (not #) so Google can find these pages; from a folder on a computer only # works
   const to = p => (location.protocol === 'file:' ? '#' : '') + p;
-  const more = [val('warranty') && ['warranty', 'Warranty'], val('grades') && ['grades', 'Condition grades'], val('guides')?.items.length && ['guides', 'Guides'],
+  const more = [val('guides')?.items.length && ['guides', 'Guides'],
     ...(val('areas')?.items || []).map(a => ['area-' + a.slug, areaTitle(a)])].filter(Boolean);
   setHTML('f-nav', [['laptops', 'Laptops'], ['repairs', 'Repairs'], val('faq')?.items.length && ['faq', 'Questions'], ['about', 'About'], ['contact', 'Contact'], ...more].filter(Boolean).map(([p, t]) => `<a href="${to(p)}" onclick="location.hash='${p}';return false">${esc(t)}</a>`).join(''));
 }
@@ -335,7 +331,7 @@ const META = {
   page: ['First Choice Laptops', 'Tested used laptops with a bill and shop warranty.'],
   contact: ['Contact | First Choice Laptops', 'Shop address, timings, phone and WhatsApp for First Choice Laptops.']};
 function meta(t, d) { document.title = t.replace('{place}', place()); document.querySelector('meta[name=description]').content = d; }
-const PAGES = ['home', 'laptops', 'repairs', 'about', 'contact'], TEXT = /^(warranty|faq|grades|guides|area-[a-z0-9-]+|guide-[a-z0-9-]+)$/;
+const PAGES = ['home', 'laptops', 'repairs', 'about', 'contact'], TEXT = /^(faq|guides|area-[a-z0-9-]+|guide-[a-z0-9-]+)$/;
 // the page from the #, else from the address (/repairs)
 const here = () => location.hash.slice(1) || (location.protocol === 'file:' ? '' : location.pathname.split('/').pop().replace(/\.html$/, '')) || 'home';
 function route() {

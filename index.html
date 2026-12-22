@@ -181,6 +181,7 @@ section{padding:64px 0}
 footer{background:var(--navy);color:#C9D6F2;padding:30px 0;font-size:13.5px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
 footer b{color:#fff;display:block}
+#f-addr:not([hidden]){display:block;margin-top:2px}
 footer nav{display:flex;gap:14px}
 footer a{color:#fff;text-decoration:none}
 .fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -6px rgba(0,0,0,.45);z-index:30}
@@ -212,9 +213,6 @@ footer a{color:#fff;text-decoration:none}
 .txt details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-top:10px;background:#fff}
 .txt summary{cursor:pointer;font-weight:700;color:var(--navy);padding:13px 0;min-height:44px}
 .txt details p{margin:0 0 14px}
-.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
-.gr>div{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.gr img{width:100%;aspect-ratio:4/3;object-fit:cover}.gr .p{padding:14px 16px}.gr b{color:var(--navy);font-size:17px}.gr p{color:var(--mute);font-size:14.5px;margin-top:4px}
 .txtlink{color:var(--blue);font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;min-height:44px}
 .pgh{font-size:clamp(28px,3.6vw,40px)}
 .announce{background:var(--blue);color:#fff;text-align:center;font-weight:700;font-size:14.5px;padding:10px 16px}
@@ -248,9 +246,6 @@ footer a{color:#fff;text-decoration:none}
 .frm.one{grid-template-columns:1fr}
 .fnote{color:var(--mute);font-size:13px}
 .plist .from{color:#36415A;font-weight:800;font-size:17px;white-space:nowrap}.plist .from small{color:var(--mute);font-weight:500;font-size:12.5px;margin-right:4px}
-.gband{margin-top:48px;padding:40px 0 8px;background:var(--paper);box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax)}
-.gp{display:inline-block;font-size:12.5px;font-weight:800;border-radius:99px;padding:2px 10px;background:var(--okbg);color:var(--ok)}
-.gp.B{background:var(--sky);color:var(--blue)}.gp.C{background:#FFF3DC;color:#9A6200}
 .dl dd a{color:var(--blue);font-weight:700;text-decoration:none}
 .tl{font-size:13.5px;color:#36415A}
 /* tablet */
@@ -281,7 +276,7 @@ footer a{color:#fff;text-decoration:none}
   .home .ft{flex-direction:row;align-items:center;justify-content:space-between}
   .home .ft .btn{padding:10px 18px}
   .more{display:flex}
-  .frm,.gr{grid-template-columns:1fr}
+  .frm{grid-template-columns:1fr}
   .why .grid .it{padding:12px 14px}
   .how{display:none}
   footer nav{flex-wrap:wrap;gap:4px 18px;order:3;width:100%}footer nav a{min-height:44px;display:inline-flex;align-items:center}
@@ -393,7 +388,6 @@ footer a{color:#fff;text-decoration:none}
       <div id="best"></div>
       <div class="frow"><span class="fl">Budget</span><div class="chips brands" id="prices"></div></div>
       <div class="frow"><span class="fl">Brand</span><div class="chips brands" id="filters"></div></div>
-      <a class="txtlink" id="gradelink" href="#grades" hidden>What do Excellent, Very good and Good mean?</a>
       <div class="grid box" id="all-grid"></div>
       <div class="reqrow">
       <form class="boxed" id="request" onsubmit="return sendRequest(event)" novalidate>
@@ -483,7 +477,7 @@ footer a{color:#fff;text-decoration:none}
 
 <footer>
   <div class="wrap">
-    <div><b>First Choice Laptops</b><span id="f-line">Laptop shop and repairs in Bengaluru</span></div>
+    <div><b>First Choice Laptops</b><span id="f-line">Laptop shop and repairs in Bengaluru</span><span id="f-addr" hidden></span></div>
     <nav id="f-nav"><a href="#laptops">Laptops</a><a href="#repairs">Repairs</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
     <span class="soc" data-social></span>
     <div>© <span id="yr"></span><span class="lg"> First Choice Laptops</span></div>
