@@ -189,13 +189,6 @@ function render() {
   $('c-time').textContent = shop.timings || '–';
   const same = shop.wa_number && shop.phone_display && shop.wa_number.endsWith(shop.phone_display.replace(/\D/g, '').slice(-10));
   $('c-phone').textContent = (shop.phone_display || (shop.wa_number ? '+' + shop.wa_number : '–')) + (same ? ' (same number for WhatsApp)' : '');
-  const q = shop.map_query || shop.address;
-  $('c-mapbox').hidden = !q;
-  if (q) {
-    const src = 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&output=embed';
-    if ($('c-map').getAttribute('src') !== src) $('c-map').setAttribute('src', src);
-    $('c-maplink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-  }
   jsonLd();
   waLinks();
 }

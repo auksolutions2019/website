@@ -163,7 +163,7 @@ section{padding:64px 0}
 .about p{color:#36415A;font-size:16.5px;margin-top:14px}
 .about h1{font-size:clamp(28px,3.4vw,38px)}
 .about img{max-width:340px;margin:0 auto;width:100%}
-.ct{display:grid;grid-template-columns:1fr 1.05fr;gap:22px;align-items:start}
+.ct{max-width:640px}
 .cbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .cbox .r{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .cbox .r svg{flex:none;width:18px;height:18px;color:var(--blue);margin-top:2px}
@@ -171,8 +171,6 @@ section{padding:64px 0}
 .cbox .r span{color:var(--mute);font-size:14.5px}
 .cbox .f{padding:12px 14px}
 .cbox .f .btn{width:100%}
-.map{border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#DCE5F3}
-.map iframe{width:100%;height:100%;border:0;display:block}
 /* states */
 .empty{grid-column:1/-1;padding:40px 20px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px}
 .empty a{color:var(--blue);font-weight:700}
@@ -468,7 +466,6 @@ footer a{color:#fff;text-decoration:none}
           <div class="f"><a class="btn wa" href="#" data-wa="general">Chat on WhatsApp</a></div>
           <div class="f" style="padding-top:0"><span class="soc" data-social></span><div data-google></div></div>
         </div>
-        <div id="c-mapbox"><div class="map"><iframe id="c-map" title="Google Map of the shop" loading="lazy"></iframe></div><a class="btn line" id="c-maplink" href="#" target="_blank" rel="noopener" style="margin-top:12px">Open in Google Maps</a></div>
       </div>
     </div>
   </section>
