@@ -1,0 +1,329 @@
+{
+ "public_site_laptops": [
+  {
+   "web_public_id": "20603c2d55",
+   "brand": "Lenovo",
+   "model": "T480",
+   "cpu": "i5 8th Gen",
+   "ram": "16 GB",
+   "storage": "512 GB SSD",
+   "condition": "Excellent",
+   "web_price": 18500,
+   "web_old_price": null,
+   "web_uses": [
+    "student",
+    "daily",
+    "coding"
+   ],
+   "web_label": "new_arrival",
+   "web_note": "Backlit keyboard",
+   "photo_urls": [
+    "https://res.cloudinary.com/demo/image/upload/sample.jpg?w01",
+    "https://res.cloudinary.com/demo/image/upload/sample.jpg?w02"
+   ],
+   "web_updated_at": "2026-12-22T20:32:20.895Z",
+   "screen": "14\" Full HD",
+   "battery": 88,
+   "warranty_months": 3
+  },
+  {
+   "web_public_id": "1b09641b5e",
+   "brand": "Lenovo",
+   "model": "T480",
+   "cpu": "i5 8th Gen",
+   "ram": "16 GB",
+   "storage": "512 GB SSD",
+   "condition": null,
+   "web_price": 15000,
+   "web_old_price": 17000,
+   "web_uses": [],
+   "web_label": null,
+   "web_note": null,
+   "photo_urls": [
+    "https://res.cloudinary.com/demo/image/upload/sample.jpg?w11",
+    "https://res.cloudinary.com/demo/image/upload/sample.jpg?w12"
+   ],
+   "web_updated_at": "2026-12-22T20:32:20.895Z",
+   "screen": null,
+   "battery": null,
+   "warranty_months": 6
+  }
+ ],
+ "public_site_shop": [
+  {
+   "wa_number": "919876543210",
+   "phone_display": "+91 98765 43210",
+   "address": "No 2, 4th Cross, R.T Nagar, Bengaluru",
+   "timings": "10 AM – 9 PM, every day including Sunday",
+   "map_query": "First Choice Laptops, No 2, 4th Cross, R.T Nagar, Bengaluru",
+   "email": "shop@example.com",
+   "warranty_months": 6
+  }
+ ],
+ "public_site_content": [
+  {
+   "key": "home",
+   "value": {
+    "h1": [
+     "Big Diwali sale.",
+     "Your best",
+     "choice ever."
+    ],
+    "sub": "Every laptop is tested before it reaches you. Tell us what you need it for, pick one, and talk to us directly on WhatsApp.",
+    "btn1": "Find the right laptop",
+    "btn2": "Ask on WhatsApp",
+    "sub_phone": "Every laptop is tested. Tell us what you need it for and talk to us on WhatsApp."
+   },
+   "custom": true
+  },
+  {
+   "key": "uses",
+   "value": {
+    "sub": "Pick one and we'll show only the laptops that suit it, cheapest first.",
+    "items": {
+     "daily": {
+      "on": true,
+      "desc": "Browsing, Office, YouTube, billing",
+      "name": "Daily & office use"
+     },
+     "rough": {
+      "on": false,
+      "desc": "Strong body for field work and travel",
+      "name": "Rough use & travel"
+     },
+     "coding": {
+      "on": true,
+      "desc": "Programming, many tabs, light virtual machines",
+      "name": "Coding"
+     },
+     "gaming": {
+      "on": false,
+      "desc": "Needs a graphics card. Ask us first",
+      "name": "Gaming"
+     },
+     "editing": {
+      "on": true,
+      "desc": "Photoshop, Premiere, large files",
+      "name": "Photo & video editing"
+     },
+     "student": {
+      "on": true,
+      "desc": "Classes, assignments, online exams",
+      "name": "Student"
+     }
+    },
+    "title": "What will you use the laptop for?"
+   },
+   "custom": false
+  },
+  {
+   "key": "why",
+   "value": {
+    "items": [
+     {
+      "p": "Battery, keyboard, screen, ports and charging are checked on every laptop.",
+      "t": "Tested before sale"
+     },
+     {
+      "p": "{warranty} warranty on laptops, with a bill and a warranty QR you can check any time.",
+      "t": "Bill and shop warranty"
+     },
+     {
+      "p": "The price you see here is the price at the shop. {pay}.",
+      "t": "Clear prices"
+     },
+     {
+      "p": "Screen, keyboard, battery, hinge and more.",
+      "t": "We repair laptops too"
+     }
+    ],
+    "title": "Why buy from First Choice"
+   },
+   "custom": false
+  },
+  {
+   "key": "how",
+   "value": {
+    "steps": [
+     {
+      "p": "Study, office, coding or editing. We show what suits you.",
+      "t": "Tell us what it's for"
+     },
+     {
+      "p": "Tap Enquire. The laptop's name and price are already in the message.",
+      "t": "Message us on WhatsApp"
+     },
+     {
+      "p": "Visit the shop, check it yourself, and pay when you're happy.",
+      "t": "See it and take it home"
+     }
+    ],
+    "title": "How buying works"
+   },
+   "custom": false
+  },
+  {
+   "key": "about",
+   "value": {
+    "paras": [
+     "We're a laptop shop in {area}, Bengaluru, selling tested, quality used laptops from HP, Dell, Lenovo and Apple, and repairing laptops of all kinds.",
+     "We buy laptops, test each one, fix what needs fixing, and sell it with a proper bill and shop warranty. Students, offices and families buy from us."
+    ],
+    "title": "About First Choice Laptops"
+   },
+   "custom": false
+  },
+  {
+   "key": "announcement",
+   "value": {
+    "on": true,
+    "text": "Diwali offer: ₹1,000 off on i7 laptops",
+    "until": null
+   },
+   "custom": true
+  },
+  {
+   "key": "featured",
+   "value": {
+    "id": null
+   },
+   "custom": false
+  },
+  {
+   "key": "facts",
+   "value": {
+    "pay": "We accept UPI and cash",
+    "area": "KG Halli",
+    "google": "https://g.page/r/fcl",
+    "rating": 4.6,
+    "reviews": 120,
+    "youtube": "",
+    "facebook": "",
+    "web_addr": "",
+    "instagram": "https://instagram.com/fcl",
+    "show_addr": false
+   },
+   "custom": true
+  },
+  {
+   "key": "tests",
+   "value": {
+    "items": [
+     "Battery",
+     "Keyboard",
+     "Screen",
+     "Ports",
+     "Speakers",
+     "Webcam",
+     "Charging",
+     "Wi-Fi"
+    ],
+    "title": "What we test on every laptop"
+   },
+   "custom": false
+  },
+  {
+   "key": "repairs",
+   "value": {
+    "note": "These are starting prices, not fixed. The final price depends on your laptop model and the problem, and is confirmed after we check it.",
+    "up_p": "Make your laptop faster with more RAM or a bigger SSD. The price depends on today's RAM and SSD rates, so ask us for the latest price.",
+    "up_t": "RAM and SSD upgrades",
+    "intro": "Screen, keyboard, battery, hinge, motherboard and more. Tell us the problem on WhatsApp and bring your laptop to the shop.",
+    "items": [
+     {
+      "t": "Keyboard replacement",
+      "price": 1450
+     },
+     {
+      "t": "Screen replacement",
+      "price": 3500
+     },
+     {
+      "t": "Battery replacement",
+      "price": 2000
+     },
+     {
+      "t": "Hinge repair",
+      "price": 1850
+     },
+     {
+      "t": "Motherboard repair",
+      "price": 3500
+     },
+     {
+      "t": "Windows install",
+      "price": 850
+     },
+     {
+      "t": "Port repair",
+      "price": null
+     }
+    ],
+    "title": "Laptop repairs in {area}",
+    "up_price": null
+   },
+   "custom": true
+  },
+  {
+   "key": "faq",
+   "value": {
+    "items": [
+     {
+      "a": "{pay}.",
+      "q": "How can I pay?"
+     },
+     {
+      "a": "Yes. Visit our shop in {area} and check it yourself before you pay.",
+      "q": "Can I see the laptop before buying?"
+     },
+     {
+      "a": "{timings}.",
+      "q": "What are your shop timings?"
+     },
+     {
+      "a": "The Repairs page shows starting prices, not fixed prices. The final price depends on your laptop model and the problem, and is confirmed after we check it.",
+      "q": "How much does a repair cost?"
+     },
+     {
+      "a": "Message us your laptop's brand and model, and we'll tell you.",
+      "q": "Do you repair all brands?"
+     }
+    ],
+    "title": "Questions"
+   },
+   "custom": false
+  },
+  {
+   "key": "areas",
+   "value": {
+    "items": [
+     {
+      "p": "First Choice Laptops is a laptop shop in KG Halli, Bengaluru. We sell tested used laptops, and we repair laptops too.\n\nVisit our shop to see a laptop before you buy it. {pay}. We are open {timings}.",
+      "name": "KG Halli",
+      "slug": "kg-halli"
+     },
+     {
+      "p": "Close to Frazer Town.",
+      "name": "Frazer Town",
+      "slug": "frazer-town"
+     }
+    ]
+   },
+   "custom": true
+  },
+  {
+   "key": "guides",
+   "value": {
+    "items": [
+     {
+      "p": "First.\n\nSecond.",
+      "t": "Laptops for students",
+      "use": "student",
+      "slug": "laptops-for-students"
+     }
+    ]
+   },
+   "custom": true
+  }
+ ]
+}
