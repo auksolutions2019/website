@@ -23,6 +23,8 @@ const months = n => n % 12 === 0 && n ? (n === 12 ? '1 year' : n / 12 + ' years'
 const facts = () => CT.facts?.value || {};
 const val = k => CT[k]?.value;
 const place = () => [facts().area, 'Bengaluru'].filter(Boolean).join(', ');
+// "We accept UPI and cash" → "UPI and cash", for short lines
+const payShort = () => { const p = (facts().pay || '').replace(/^we accept\s+/i, ''); return p && p[0].toUpperCase() + p.slice(1); };
 // {area}, {timings}, {pay} and {warranty} in the shop's texts are always the current shop details
 const fill = t => String(t || '').replace(/\{area\}, Bengaluru/g, place()).replace(/\{area\}/g, facts().area || 'Bengaluru').replace(/\{timings\}/g, shop.timings || '')
   .replace(/\{pay\}/g, facts().pay || '').replace(/\{warranty\}/g, months(shop.warranty_months ?? 6));
@@ -69,7 +71,7 @@ const todayIN = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0,
 const LABEL = { new_arrival: 'New arrival', best_seller: 'Best seller', price_drop: 'Price drop' };
 function setUse(k) {
   fUse = fUse === k && view === 'laptops' ? null : k;
-  fBrand = 'All'; fPrice = 0; fSort = fUse ? 'lo' : 'new';
+  fBrand = 'All'; if (!fUse) fPrice = 0; fSort = fUse ? 'lo' : 'new';   // a budget picked first stays with the use
   if (view !== 'laptops') location.hash = 'laptops'; else render();
 }
 
@@ -99,17 +101,17 @@ function openWa(form, text) {
 }
 function sendRequest(e) {
   e.preventDefault();
-  const f = e.target, v = k => f.elements[k].value.trim(), need = v('need'), use = v('use');
+  const f = e.target, v = k => f.elements[k].value.trim(), need = v('need'), use = v('use'), bd = v('budget');
   if (!need && !use) { f.querySelector('.err').textContent = 'Write what you need, or choose what it is for.'; f.elements.need.focus(); return false; }
-  openWa(f, ['Hi First Choice Laptops, I\'m looking for a laptop.', need && `I need: ${need}.`, use && `Use: ${U(use).chip}.`, v('budget') && `Budget: ${v('budget')}.`, 'Do you have one, or can you get one?'].filter(Boolean).join(' '));
+  openWa(f, ['Hi First Choice Laptops, I\'m looking for a laptop.', need && `I need: ${need}.`, use && `Use: ${U(use).chip}.`, bd && `Budget: ${/^[\d,\s]+$/.test(bd) ? rs(bd.replace(/\D/g, '')) : bd}.`, 'Do you have one, or can you get one?'].filter(Boolean).join(' '));
   return false;
 }
 function sendRepair(e) {
   e.preventDefault();
   const f = e.target, v = k => f.elements[k].value.trim();
-  const miss = !v('model') ? 'model' : !v('problem') ? 'problem' : '';
+  const miss = !v('model') ? 'model' : v('problem') === 'Something else' && !v('details') ? 'details' : '';
   if (miss) { f.querySelector('.err').textContent = miss === 'model' ? 'Write your laptop\'s brand and model.' : 'Write what the problem is.'; f.elements[miss].focus(); return false; }
-  openWa(f, ['Hi First Choice Laptops, I want to book a laptop repair.', `Laptop: ${v('model')}.`, `Problem: ${v('problem')}.`, v('when') && `I can come: ${v('when')}.`, 'I understand the final price is confirmed after you check it.'].filter(Boolean).join(' '));
+  openWa(f, ['Hi First Choice Laptops, I want to book a laptop repair.', `Laptop: ${v('model')}.`, `Problem: ${v('problem')}.`, v('details') && `Details: ${v('details').replace(/\.?\s*$/, '')}.`, v('when') && `I can come: ${v('when')}.`, 'I understand the final price is confirmed after you check it.'].filter(Boolean).join(' '));
   return false;
 }
 function bookRepair(n) {
@@ -123,7 +125,7 @@ const tags = (i, f = 'tag') => { const k = (i.web_uses || []).filter(k => U(k) &
 const priceHTML = i => `<div class="price">${rs(i.web_price)}${i.web_old_price > i.web_price ? `<s>${rs(i.web_old_price)}</s>` : ''}</div>`;
 const open = i => `location.hash='laptop-${i.web_public_id}'`;
 const wty = i => i.warranty_months ? months(i.warranty_months) + ' warranty' : '';
-const factLine = i => { const t = [i.battery && `Battery health ${i.battery}%`, wty(i)].filter(Boolean).join(' · '); return t ? `<div class="facts">${t}</div>` : ''; };
+const factLine = i => { const t = [i.battery && `Battery ${i.battery}%`, wty(i)].filter(Boolean); return t.length ? `<div class="fx">${t.map(x => `<span>${x}</span>`).join('')}</div>` : ''; };
 function card(i, home) {
   const ph = i.photo_urls || [];
   return `<article class="card">
@@ -162,13 +164,14 @@ function render() {
   if (!brands.includes(fBrand)) fBrand = 'All';
   $('filters').innerHTML = brands.map(b => `<button class="chip ${b === fBrand ? 'on' : ''}" aria-pressed="${b === fBrand}" onclick="setBrand('${esc(b)}')">${b === 'All' ? 'All brands' : esc(b)}</button>`).join('') +
     `<label class="sort">Sort <select onchange="setSort(this.value)"><option value="new" ${fSort === 'new' ? 'selected' : ''}>Newest first</option><option value="lo" ${fSort === 'lo' ? 'selected' : ''}>Price: low to high</option><option value="hi" ${fSort === 'hi' ? 'selected' : ''}>Price: high to low</option></select></label>`;
-  $('prices').innerHTML = RANGES.map((r, k) => `<button class="chip ${k === fPrice ? 'on' : ''}" aria-pressed="${k === fPrice}" onclick="setPrice(${k})">${r[0]}</button>`).join('');
+  // a second tap on the chosen budget clears it
+  $('prices').innerHTML = RANGES.slice(1).map((r, j) => `<button class="chip ${j + 1 === fPrice ? 'on' : ''}" aria-pressed="${j + 1 === fPrice}" onclick="setPrice(${j + 1 === fPrice ? 0 : j + 1})">${r[0]}</button>`).join('');
   $('gradelink').hidden = !val('grades');
   const A = L.filter(i => i.web_price >= RANGES[fPrice][1] && i.web_price <= RANGES[fPrice][2] && (fBrand === 'All' || i.brand === fBrand) && (!fUse || (i.web_uses || []).includes(fUse)));
   if (fSort === 'lo') A.sort((a, b) => a.web_price - b.web_price);
   if (fSort === 'hi') A.sort((a, b) => b.web_price - a.web_price);
-  const n = L.filter(i => (i.web_uses || []).includes(fUse)).length;
-  $('best').innerHTML = fUse && fUse !== 'gaming' ? `<div class="best"><div><b>Best for ${esc(U(fUse).chip.toLowerCase())}</b><p>${n ? `${n} laptop${n === 1 ? ' suits' : 's suit'} this, cheapest first.` : 'Nothing in stock suits this right now.'} Not sure? Send us your budget.</p></div>
+  const n = A.length;
+  $('best').innerHTML = fUse && fUse !== 'gaming' ? `<div class="best"><div><b>Best for ${esc(U(fUse).chip.toLowerCase())}${fPrice ? ', ' + RANGES[fPrice][0] : ''}</b><p>${n ? `${n} laptop${n === 1 ? ' suits' : 's suit'} this, cheapest first.` : 'Nothing in stock suits this right now.'} Not sure? Send us your budget.</p></div>
     <div class="btns"><a class="btn wa" href="#" data-wa="general">Ask with my budget</a><button class="btn line" onclick="setUse('${fUse}')">Show all laptops</button></div></div>` : '';
   $('all-grid').innerHTML = notice() + (A.map(i => card(i)).join('') || waiting() || (failed && !L.length ? '' : fPrice && L.length ? `<div class="empty">No laptop in this price range right now. <button class="btn line" onclick="setPrice(0)">Show any price</button></div>` : fUse === 'gaming' ? ''
     : fUse ? `<div class="empty">No laptop in stock right now for ${esc(U(fUse).chip.toLowerCase())}. <a href="#" data-wa="general">Message us on WhatsApp</a> and we'll find one for you.</div>`
@@ -185,7 +188,8 @@ function render() {
   if (shop.email) { $('c-email').textContent = shop.email; $('c-email').href = 'mailto:' + shop.email; }
   $('c-addr').textContent = shop.address || (loaded && CT.facts ? place() : '–');
   $('c-time').textContent = shop.timings || '–';
-  $('c-phone').textContent = shop.phone_display || (shop.wa_number ? '+' + shop.wa_number : '–');
+  const same = shop.wa_number && shop.phone_display && shop.wa_number.endsWith(shop.phone_display.replace(/\D/g, '').slice(-10));
+  $('c-phone').textContent = (shop.phone_display || (shop.wa_number ? '+' + shop.wa_number : '–')) + (same ? ' (same number for WhatsApp)' : '');
   const q = shop.map_query || shop.address;
   $('c-mapbox').hidden = !q;
   if (q) {
@@ -213,13 +217,12 @@ function laptopPage() {
       ${i.web_label ? `<span class="tag ${i.web_label === 'price_drop' ? 'g' : ''}">${LABEL[i.web_label]}</span>` : ''}
       <div><div class="bn">${esc([i.brand, i.condition && i.condition + ' condition'].filter(Boolean).join(' · '))}</div><h1>${esc(i.model || title(i))}</h1></div>
       ${priceHTML(i)}
-      <dl class="dl">${i.cpu ? `<dt>Processor</dt><dd>${esc(longCpu(i.cpu))}</dd>` : ''}${i.ram ? `<dt>RAM</dt><dd>${esc(i.ram)}</dd>` : ''}${i.storage ? `<dt>Storage</dt><dd>${esc(i.storage)}</dd>` : ''}${i.screen ? `<dt>Screen</dt><dd>${esc(i.screen)}</dd>` : ''}${i.battery ? `<dt>Battery health</dt><dd>${i.battery}%</dd>` : ''}${i.condition ? `<dt>Condition</dt><dd>${esc(i.condition)}, tested</dd>` : ''}${wty(i) ? `<dt>Warranty</dt><dd>${months(i.warranty_months)}</dd>` : ''}</dl>
-      ${i.condition && val('grades') ? '<a class="txtlink" href="#grades" style="margin:-10px 0">What do the condition grades mean?</a>' : ''}
+      <dl class="dl">${i.cpu ? `<dt>Processor</dt><dd>${esc(longCpu(i.cpu))}</dd>` : ''}${i.ram ? `<dt>RAM</dt><dd>${esc(i.ram)}</dd>` : ''}${i.storage ? `<dt>Storage</dt><dd>${esc(i.storage)}</dd>` : ''}${i.screen ? `<dt>Screen</dt><dd>${esc(i.screen)}</dd>` : ''}${i.battery ? `<dt>Battery health</dt><dd>${i.battery}%</dd>` : ''}${i.condition ? `<dt>Condition</dt><dd>${esc(i.condition)}, tested${val('grades') ? ' (<a href="#grades">what this means</a>)' : ''}</dd>` : ''}${wty(i) ? `<dt>Warranty</dt><dd>${months(i.warranty_months)}</dd>` : ''}</dl>
       ${(i.web_uses || []).length ? `<div><div class="gf">Good for</div>${tags(i, 'good')}</div>` : ''}
       <p style="color:#36415A">${i.web_note ? esc(i.web_note.replace(/\.?\s*$/, '.')) + ' ' : ''}Comes with a bill${i.warranty_months === 0 ? '' : ' and shop warranty'}.</p>
-      ${val('tests')?.items?.length ? `<div><div class="gf">${esc(val('tests').title)}</div><ul class="ticks">${val('tests').items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      ${val('tests')?.items?.length ? `<p class="tl"><b>Tested:</b> ${esc(val('tests').items.join(', '))}</p>` : ''}
       <a class="btn wa" href="#" data-wa="${i.web_public_id}">Enquire on WhatsApp</a>
-      ${CT.facts ? `<p class="facts" style="font-size:14px">${[facts().pay && esc(facts().pay) + '.', `Visit our shop in ${esc(place())}.`].filter(Boolean).join(' ')}</p>` : ''}
+      ${CT.facts ? `<p class="facts" style="font-size:14px;text-align:center">${[`Visit our shop in ${esc(facts().area || 'Bengaluru')} to see it`, facts().pay && esc(facts().pay)].filter(Boolean).join(' · ')}</p>` : ''}
       <div class="msg"><b>Message that opens in WhatsApp:</b>"${esc(waText(i))}"</div>
     </div></div>`;
   document.title = `${title(i)}, ${rs(i.web_price)} | First Choice Laptops`;
@@ -237,11 +240,15 @@ const two = (id, lg, sm) => { const e = $(id); if (!e) return; const a = e.query
 function pageContent() {
   const c = k => CT[k]?.custom ? CT[k].value : null;
   const home = c('home'), uses = c('uses'), why = c('why'), how = c('how'), about = c('about'), an = CT.announcement?.value;
-  if (home) { $('t-h1').innerHTML = home.h1.map(esc).join('<br>'); two('t-sub', home.sub, home.sub_phone); $('t-b1').textContent = home.btn1; $('t-b2').textContent = home.btn2; }
+  // 3 lines on a computer, 2 on a phone
+  if (home) { $('t-h1').innerHTML = `${esc(home.h1[0])}<br>${esc(home.h1[1])} <br class="lg">${esc(home.h1[2])}`; two('t-sub', home.sub, home.sub_phone); $('t-b1').textContent = home.btn1; $('t-b2').textContent = home.btn2; }
   if (uses) { $('t-ut').textContent = uses.title; two('t-us', uses.sub, uses.sub); }
-  if (why) { two('t-wt', why.title, why.title); $('t-why').innerHTML = why.items.map(x => `<div class="it"><b>${esc(x.t)}</b><p>${esc(x.p)}</p></div>`).join(''); }
+  // Why and About always come from the app (default or changed), so {warranty}, {pay} and {area} are the shop's own
+  const whyV = val('why'), aboutV = val('about');
+  if (why) two('t-wt', why.title, why.title);
+  if (whyV) $('t-why').innerHTML = whyV.items.map(x => `<div class="it"><b>${esc(fill(x.t))}</b><p>${esc(fill(x.p))}${/repair/i.test(x.t) ? ' <a class="ilink" href="#repairs">See repair prices</a>' : ''}</p></div>`).join('');
   if (how) { $('t-ht').textContent = how.title; $('t-how').innerHTML = how.steps.map(x => `<div><b>${esc(x.t)}</b><p>${esc(x.p)}</p></div>`).join(''); }
-  if (about) { $('t-at').textContent = about.title; $('t-about').innerHTML = about.paras.map(p => `<p>${esc(p)}</p>`).join(''); }
+  if (aboutV) { $('t-at').textContent = aboutV.title; $('t-about').innerHTML = aboutV.paras.map(p => `<p>${esc(fill(p))}</p>`).join(''); }
   const showAn = !!(an?.on && an.text && (!an.until || an.until >= todayIN()));
   $('announce').hidden = !showAn; if (showAn) $('announce').textContent = an.text;
 }
@@ -251,22 +258,26 @@ const fromPrice = p => p ? `Starts from ${rs(p)}` : 'Ask us for the price';
 function repairsPage() {
   const r = val('repairs');
   if (!r) { setHTML('rp-list', failed ? '<div class="empty">We could not load the repair list right now. Please try again, or message us.</div>' : waiting()); return; }
-  $('rp-title').textContent = r.title; $('rp-intro').textContent = fill(r.intro);
-  setHTML('rp-list', r.items.length ? `<div class="plist">${r.items.map((x, n) => `<div><b>${esc(x.t)}</b><span>${fromPrice(x.price)}</span><button class="btn line" onclick="bookRepair(${n})" aria-label="Book: ${esc(x.t)}">Book</button></div>`).join('')}</div><p class="warnnote">${esc(fill(r.note))}</p>` : '');
-  setHTML('rp-up', `<div class="boxed"><h2>${esc(r.up_t)}</h2><p>${esc(fill(r.up_p))}${r.up_price ? ` <b>${fromPrice(r.up_price)}.</b>` : ''}</p><a class="btn wa" href="#" data-wa="upgrade">Ask about an upgrade on WhatsApp</a></div>`);
+  $('rp-title').textContent = fill(r.title); $('rp-intro').textContent = fill(r.intro);
+  setHTML('bk-problem', [...r.items.map(x => x.t), 'Something else'].map(t => `<option>${esc(t)}</option>`).join(''));
+  $('bk-note').textContent = [shop.timings && 'Open ' + shop.timings, place(), payShort()].filter(Boolean).join(' · ');
+  setHTML('rp-list', r.items.length ? `<div class="plist">${r.items.map((x, n) => `<div><b>${esc(x.t)}</b><span class="from">${x.price ? `<small>Starts from</small> ${rs(x.price)}` : 'Ask us for the price'}</span><button class="btn line" onclick="bookRepair(${n})" aria-label="Book: ${esc(x.t)}">Book</button></div>`).join('')}</div><p class="warnnote">${esc(fill(r.note))}</p>` : '');
+  setHTML('rp-up', `<div class="boxed"><h2>${esc(r.up_t)}</h2><p>${esc(fill(r.up_p))}${r.up_price ? ` <b>${fromPrice(r.up_price)}.</b>` : ''}</p><a class="btn wa" href="#" data-wa="upgrade">Ask the upgrade price</a></div>`);
 }
 
 // ---------- warranty, questions, grades, areas, guides ----------
 const areaTitle = a => `Laptop shop in ${a.name}, Bengaluru`;
 const paras = t => fill(t).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('');
+// the condition grades: on their own page and under the questions
+const gradesHTML = (g, h) => `<${h} class="pgh">${esc(g.title)}</${h}><p class="mutep" style="margin-top:6px">${esc(fill(g.intro))}</p><div class="gr">${[['A', 'Excellent'], ['B', 'Very good'], ['C', 'Good']].map(([k, n]) => `<div>${g.items[k].photo ? img(g.items[k].photo, 600, n + ' condition, example') : ''}<div class="p"><span class="gp ${k}">${n}</span><p>${esc(fill(g.items[k].p))}</p></div></div>`).join('')}</div>`;
 const GONE = '<div class="empty">This page is not on the website. <a href="#laptops">See the laptops in stock</a>.</div>';
 // What the page is: [title, description, body]; null when there is nothing to show
 function pageOf(h) {
   const w = val('warranty'), q = val('faq'), g = val('grades'), a = (val('areas')?.items || []), gd = (val('guides')?.items || []);
   const wrap = (t, b) => `<div class="txt"><h1 class="pgh">${esc(t)}</h1>${b}</div>`;
   if (h === 'warranty' && w) return [w.title, fill(w.paras[0]), wrap(w.title, w.paras.map(p => `<p>${esc(fill(p))}</p>`).join('')) + '<a class="btn wa" style="margin-top:20px" href="#" data-wa="general">Ask us on WhatsApp</a>'];
-  if (h === 'faq' && q?.items.length) return [q.title, q.items.map(x => x.q).join(' ').slice(0, 155), wrap(q.title, q.items.map(x => `<details><summary>${esc(fill(x.q))}</summary><p>${esc(fill(x.a))}</p></details>`).join(''))];
-  if (h === 'grades' && g) return [g.title, fill(g.intro), `<h1 class="pgh">${esc(g.title)}</h1><p style="color:var(--mute);margin-top:6px">${esc(fill(g.intro))}</p><div class="gr">${[['A', 'Excellent'], ['B', 'Very good'], ['C', 'Good']].map(([k, n]) => `<div>${g.items[k].photo ? img(g.items[k].photo, 600, n + ' condition, example') : ''}<div class="p"><b>${n}</b><p>${esc(fill(g.items[k].p))}</p></div></div>`).join('')}</div>${testsHTML()}<a class="btn pri" style="margin-top:22px" href="#laptops">See laptops</a>`];
+  if (h === 'faq' && q?.items.length) return [q.title, q.items.map(x => x.q).join(' ').slice(0, 155), wrap(q.title, '<p class="mutep">Can\'t find your answer? <a class="ilink" href="#" data-wa="general">Ask us on WhatsApp</a></p>' + q.items.map(x => `<details><summary>${esc(fill(x.q))}</summary><p>${esc(fill(x.a))}</p></details>`).join('')) + (g ? `<div class="gband">${gradesHTML(g, 'h2')}</div>` : '')];
+  if (h === 'grades' && g) return [g.title, fill(g.intro), `${gradesHTML(g, 'h1')}${testsHTML()}<a class="btn pri" style="margin-top:22px" href="#laptops">See laptops</a>`];
   if (h.startsWith('area-')) { const x = a.find(x => 'area-' + x.slug === h); return x ? [areaTitle(x), fill(x.p).split('\n')[0].slice(0, 155), wrap(areaTitle(x), paras(x.p) + '<div class="btns" style="margin-top:20px"><a class="btn pri" href="#laptops">See laptops</a><a class="btn line" href="#repairs">Repairs</a><a class="btn wa" href="#" data-wa="general">WhatsApp us</a></div>')] : null; }
   if (h === 'guides' && gd.length) return ['Guides', 'Simple guides to choosing a used laptop.', `<h1 class="pgh">Guides</h1><div class="grid" style="margin-top:18px">${gd.map(x => `<a class="boxed" style="margin:0;text-decoration:none" href="#guide-${x.slug}"><b>${esc(x.t)}</b></a>`).join('')}</div>`];
   if (h.startsWith('guide-')) { const x = gd.find(x => 'guide-' + x.slug === h); if (!x) return null;
@@ -287,16 +298,22 @@ const SOC = { instagram: ['Instagram', '<rect x="3" y="3" width="18" height="18"
 const web = u => /^https:\/\//.test(u || '') ? u : '';
 function shared() {
   const f = facts();
-  setHTML('h-tests', testsHTML());
+  const t = val('tests');
+  setHTML('h-tests', t?.items?.length ? `<h2>${esc(t.title)}</h2><ul class="ticks">${t.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
   document.querySelectorAll('[data-social]').forEach(e => setHTML(e, Object.keys(SOC).filter(k => web(f[k])).map(k => `<a href="${esc(f[k])}" target="_blank" rel="noopener" aria-label="${SOC[k][0]}">${P(SOC[k][1])}</a>`).join('')));
   // the rating and the count are typed in by the owner, and shown only with the link to the real reviews
-  document.querySelectorAll('[data-google]').forEach(e => setHTML(e, web(f.google) ? `<div class="rev">${f.rating ? `<b>★ ${f.rating}${f.reviews ? ` from ${f.reviews} Google reviews` : ' on Google'}</b>` : ''}<a class="btn line" href="${esc(f.google)}" target="_blank" rel="noopener">See our Google reviews</a></div>` : ''));
-  $('c-payrow').hidden = !f.pay; $('c-pay').textContent = f.pay || '';
+  document.querySelectorAll('[data-google]').forEach(e => setHTML(e, !web(f.google) ? '' : e.dataset.google === 'card'
+    ? `<div class="gcard"><small>Google reviews</small>${f.rating ? `<b>${f.rating} ★</b>` : ''}${f.reviews ? `<p>${f.reviews} reviews from real customers</p>` : ''}<a class="btn line" href="${esc(f.google)}" target="_blank" rel="noopener">See our Google reviews</a></div>`
+    : `<div class="rev">${f.rating ? `<b>★ ${f.rating}${f.reviews ? ` from ${f.reviews} Google reviews` : ' on Google'}</b>` : ''}<a class="btn line" href="${esc(f.google)}" target="_blank" rel="noopener">See our Google reviews</a></div>`));
+  $('band').hidden = !$('h-tests').innerHTML && !$('band').querySelector('[data-google]').innerHTML;
+  $('c-payrow').hidden = !f.pay; $('c-pay').textContent = payShort();
+  $('f-line').textContent = [`Laptop shop and repairs in ${place()}`, shop.timings, payShort()].filter(Boolean).join(' · ');
+  $('nav-faq').hidden = !val('faq')?.items.length;
   // real addresses (not #) so Google can find these pages; from a folder on a computer only # works
   const to = p => (location.protocol === 'file:' ? '#' : '') + p;
-  const more = [val('warranty') && ['warranty', 'Warranty'], val('faq')?.items.length && ['faq', 'Questions'], val('grades') && ['grades', 'Condition grades'], val('guides')?.items.length && ['guides', 'Guides'],
+  const more = [val('warranty') && ['warranty', 'Warranty'], val('grades') && ['grades', 'Condition grades'], val('guides')?.items.length && ['guides', 'Guides'],
     ...(val('areas')?.items || []).map(a => ['area-' + a.slug, areaTitle(a)])].filter(Boolean);
-  setHTML('f-nav', [['laptops', 'Laptops'], ['repairs', 'Repairs'], ['about', 'About'], ['contact', 'Contact'], ...more].map(([p, t]) => `<a href="${to(p)}" onclick="location.hash='${p}';return false">${esc(t)}</a>`).join(''));
+  setHTML('f-nav', [['laptops', 'Laptops'], ['repairs', 'Repairs'], val('faq')?.items.length && ['faq', 'Questions'], ['about', 'About'], ['contact', 'Contact'], ...more].filter(Boolean).map(([p, t]) => `<a href="${to(p)}" onclick="location.hash='${p}';return false">${esc(t)}</a>`).join(''));
 }
 
 // Google: the shop as a local business, from the shop details. No rating here: Google does not allow a shop's own rating.
@@ -331,7 +348,8 @@ function route() {
   if (view !== 'laptops' && view !== 'laptop') fUse = null;
   const page = view === 'contact' ? 'about' : view;
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + page));
-  document.querySelectorAll('.links a[data-v]').forEach(a => { a.classList.toggle('on', a.dataset.v === view); a.toggleAttribute('aria-current', a.dataset.v === view); });
+  const here2 = view === 'page' ? cur : view;
+  document.querySelectorAll('.links a[data-v]').forEach(a => { a.classList.toggle('on', a.dataset.v === here2); a.toggleAttribute('aria-current', a.dataset.v === here2); });
   document.querySelector('.links').classList.remove('open');
   document.body.classList.toggle('detail', view === 'laptop');
   document.querySelector('.back').textContent = from === '#home' ? '← Back to home' : '← Back to laptops';
