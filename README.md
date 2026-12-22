@@ -18,7 +18,8 @@ No cart, no payments, no customer accounts, no cookies or tracking. Plain HTML a
 | `sitemap.xml` | the plain sitemap, used when the database does not answer |
 | `_redirects` | `/repairs/` → `/repairs` |
 | `_headers`, `robots.txt`, `favicon.png`, `og.png`, `assets/` | headers, Google, icons, the picture for shared links, logos |
-| `tools/build.sh` | Cloudflare's build step: copies only the files above into `dist/` |
+| `tools/build.sh` | the build step: copies only the files above into `dist/` |
+| `wrangler.jsonc` | the Cloudflare Worker settings (build, `dist/`, every page address gets `index.html`) |
 | `tests/` | the website tests (not published) |
 | `docs/TODO.md` | what is done and what is pending |
 
@@ -47,17 +48,22 @@ PUPPETEER_DIR=<folder with node_modules/puppeteer-core> BROWSER=<path to chrome.
 
 When the views change in the app repo, update `tests/fixture.json` to match.
 
-## Publish on Cloudflare Pages (once)
+## On Cloudflare
 
+**Now (23 Dec): a Worker** named **first-choice-website**, built from this repo on every push to `main`:
+https://first-choice-website.auksolutions2019.workers.dev. Its settings come from `wrangler.jsonc`, so in the
+dashboard (Worker → **Settings → Build**) keep: Git repository **auksolutions2019/website**, branch **main**, build
+command **empty**, deploy command **`npx wrangler deploy`**, root directory **empty** (`/`). `npx wrangler deploy`
+runs `tools/build.sh` and publishes only `dist/`.
+
+**Or a Pages project** instead (the same website; delete the Worker first so there is only one):
 1. dash.cloudflare.com → **Workers & Pages** → **Create application**. At the bottom of that page, the link for **Pages** (**Get started** or **Continue to Pages**) → **Import an existing Git repository**. (Not a Worker.)
 2. GitHub → account **auksolutions2019** → repo **website** → **Begin setup**.
 3. Project name **first-choice-website**. Production branch **main**.
 4. Framework preset **None**. Build command **`bash tools/build.sh`**. Build output directory **`dist`**. Root directory: empty.
-5. Environment variables: **none**.
-6. **Save and Deploy**. Open the `….pages.dev` address it shows (Cloudflare may add letters to the name).
-7. Check `/`, `/laptops`, `/repairs`, `/area-kg-halli` and `/sitemap.xml` there.
+5. Environment variables: **none**. **Save and Deploy**, then open the `….pages.dev` address it shows.
 
-Every push to `main` then updates the website in about a minute.
+Either way, check `/`, `/laptops`, `/repairs`, `/area-kg-halli` and `/sitemap.xml`, and that `/README.md` is **not** there.
 
 ## The domain firstchoicelaptops.com (and www)
 
@@ -73,9 +79,10 @@ app.firstchoicelaptops.com as long as its `app` record is copied across (step 3)
 4. Hostinger → **Domains → firstchoicelaptops.com → DNS / Nameservers → Change nameservers** → the two Cloudflare
    nameservers from step 2. Wait until Cloudflare shows the domain as **Active** (minutes to a few hours).
 5. Check app.firstchoicelaptops.com still opens and logs in.
-6. Cloudflare → **Workers & Pages** → **first-choice-website** → **Custom domains** → **Set up a custom domain** →
-   `firstchoicelaptops.com` → **Activate domain**. Cloudflare replaces the old `@` record by itself. Then the same for
-   `www.firstchoicelaptops.com`.
+6. Cloudflare → **Workers & Pages** → **first-choice-website** → the Worker: **Settings → Domains & Routes → Add →
+   Custom domain** (a Pages project: **Custom domains → Set up a custom domain**) → `firstchoicelaptops.com`. If
+   Cloudflare says a DNS record already exists, delete the old `@` record (Hostinger's) in DNS and add it again.
+   Then the same for `www.firstchoicelaptops.com`.
 7. Check: https://firstchoicelaptops.com and https://www.firstchoicelaptops.com show the new website, the app still
    works, and email still arrives.
 

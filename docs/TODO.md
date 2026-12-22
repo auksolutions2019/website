@@ -3,7 +3,7 @@
 The website lives only in this repo. The app, the database and the Website tab are in `auksolutions2019/application`.
 
 ## Pending
-1. **Cloudflare Pages** project **first-choice-website** from this repo (README, "Publish on Cloudflare Pages").
+1. Cloudflare: the Worker **first-choice-website** is live at first-choice-website.auksolutions2019.workers.dev (README, "On Cloudflare").
 2. **Domain:** back up the Hostinger website, move DNS to Cloudflare, add firstchoicelaptops.com and www (README, "The domain").
 3. **From the owner (in the app):**
    - The address in More → Settings is in R.T Nagar, while the website says KG Halli everywhere. Correct one of them.

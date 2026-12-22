@@ -1,0 +1,16 @@
+// Cloudflare Worker "first-choice-website" (Workers & Pages → the Worker made from this repo).
+// On every push Cloudflare runs `npx wrangler deploy`, which first runs tools/build.sh (only the website files go into dist/).
+// Every address without a file (/laptops, /repairs, /area-kg-halli) gets index.html, as the website expects.
+// Only /sitemap.xml runs _worker.js (the live list for Google); everything else is a plain file.
+{
+  "name": "first-choice-website",
+  "compatibility_date": "2025-09-01",
+  "main": "_worker.js",
+  "build": { "command": "bash tools/build.sh" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/sitemap.xml"]
+  }
+}

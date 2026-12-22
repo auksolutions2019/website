@@ -24,6 +24,9 @@ const build = file('tools/build.sh');
 ok(['index.html', 'app.js', 'config.js', '_redirects', '_routes.json', '_worker.js', 'robots.txt', 'sitemap.xml', 'lib', 'assets'].every(f => build.includes(f)), 'tools/build.sh publishes the website files');
 ok(/\/:page\/ \/:page 301/.test(file('_redirects')) && JSON.parse(file('_routes.json')).include.join() === '/sitemap.xml', '_redirects drops the last slash; only /sitemap.xml runs the worker');
 ok(/Sitemap: https:\/\/firstchoicelaptops\.com\/sitemap\.xml/.test(file('robots.txt')), 'robots.txt points to the sitemap');
+const wr = JSON.parse(file('wrangler.jsonc').replace(/^\s*\/\/.*$/gm, ''));
+ok(wr.name === 'first-choice-website' && wr.build.command === 'bash tools/build.sh' && wr.assets.directory === './dist' && wr.assets.not_found_handling === 'single-page-application' && wr.main === '_worker.js' && wr.assets.run_worker_first.join() === '/sitemap.xml',
+   'wrangler.jsonc (Worker): builds dist/, every page address gets index.html, only /sitemap.xml runs the worker');
 ok(!/warranty|grades/.test(file('sitemap.xml')) && !/warranty|grades/.test(file('_worker.js')), 'no warranty or grades page in the sitemap');
 
 console.log('Sitemap (_worker.js)');
